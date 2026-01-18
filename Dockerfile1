@@ -1,0 +1,24 @@
+# Base stage
+FROM python:3.12-slim-bullseye as base
+
+# Set working directory
+WORKDIR /parser
+
+# Copy dependency files
+COPY pyproject.toml poetry.lock .env /parser/
+
+# Install Poetry and dependencies
+RUN pip install poetry \
+    && poetry config virtualenvs.create false \
+    && poetry install --no-dev
+
+COPY worker /parser/
+
+FROM base as consumer
+RUN chmod +x entrypoints/entrypoint_fastapi.sh
+CMD ["python", "main.py"]
+
+FROM base as consumer
+RUN chmod +x entrypoints/entrypoint_consumer.sh
+CMD ["python", "start_consumer.py"]
+
